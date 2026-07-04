@@ -1,0 +1,63 @@
+# Version control.
+.git
+.gitignore
+.github
+
+# Python artifacts.
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Build artifacts.
+.DS_Store
+
+# Environment files.
+.env
+*.local
+
+# IDE files.
+.vscode/
+.idea/
+
+# Logs and temp files.
+logs/
+*.log
+tmp/
+.coveragerc
+
+# Docker-related.
+docker-compose.dev.yml
+docker-compose.prod.yml
+
+# Build directories and large files.
+build/
+dist/
+node_modules/
+data/
+*.csv
+*.json
+
+# Secrets.
+*.key
+*.pem
+*.crt
+
+# Local Development Files.
+tests/
+docs/
+litter_analysis/tests
+
+# Images and Videos.
+robotics/Video
+
+# Research
+robotics/Research
+
+
+# Models and Notebooks
+*.pt
+*.ipynb
+
+# Misc
+stereo_vision/resources/
+.venv

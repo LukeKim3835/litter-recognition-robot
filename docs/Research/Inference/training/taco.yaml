@@ -1,0 +1,68 @@
+# taco.yaml
+train: ../taco_dataset/images/train  # Path to training images.
+val: ../taco_dataset/images/val      # Path to validation images.
+
+nc: 60  # Total number of classes.
+names: [
+    'Aluminium foil',                  # ID 0
+    'Battery',                         # ID 1
+    'Aluminium blister pack',          # ID 2
+    'Carded blister pack',             # ID 3
+    'Other plastic bottle',            # ID 4
+    'Clear plastic bottle',            # ID 5
+    'Glass bottle',                    # ID 6
+    'Plastic bottle cap',              # ID 7
+    'Metal bottle cap',                # ID 8
+    'Broken glass',                    # ID 9
+    'Food Can',                        # ID 10
+    'Aerosol',                         # ID 11
+    'Drink can',                       # ID 12
+    'Toilet tube',                     # ID 13
+    'Other carton',                    # ID 14
+    'Egg carton',                      # ID 15
+    'Drink carton',                    # ID 16
+    'Corrugated carton',               # ID 17
+    'Meal carton',                     # ID 18
+    'Pizza box',                       # ID 19
+    'Paper cup',                       # ID 20
+    'Disposable plastic cup',          # ID 21
+    'Foam cup',                        # ID 22
+    'Glass cup',                       # ID 23
+    'Other plastic cup',               # ID 24
+    'Food waste',                      # ID 25
+    'Glass jar',                       # ID 26
+    'Plastic lid',                     # ID 27
+    'Metal lid',                       # ID 28
+    'Other plastic',                   # ID 29
+    'Magazine paper',                  # ID 30
+    'Tissues',                         # ID 31
+    'Wrapping paper',                  # ID 32
+    'Normal paper',                    # ID 33
+    'Paper bag',                       # ID 34
+    'Plastified paper bag',            # ID 35
+    'Plastic film',                    # ID 36
+    'Six pack rings',                  # ID 37
+    'Garbage bag',                     # ID 38
+    'Other plastic wrapper',           # ID 39
+    'Single-use carrier bag',          # ID 40
+    'Polypropylene bag',               # ID 41
+    'Crisp packet',                    # ID 42
+    'Spread tub',                      # ID 43
+    'Tupperware',                      # ID 44
+    'Disposable food container',       # ID 45
+    'Foam food container',             # ID 46
+    'Other plastic container',         # ID 47
+    'Plastic gloves',                  # ID 48
+    'Plastic utensils',                # ID 49
+    'Pop tab',                         # ID 50
+    'Rope & strings',                  # ID 51
+    'Scrap metal',                     # ID 52
+    'Shoe',                            # ID 53
+    'Squeezable tube',                 # ID 54
+    'Plastic straw',                   # ID 55
+    'Paper straw',                     # ID 56
+    'Styrofoam piece',                 # ID 57
+    'Unlabeled litter',                # ID 58
+    'Cigarette'                        # ID 59
+]
+

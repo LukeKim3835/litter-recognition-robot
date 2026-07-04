@@ -1,0 +1,378 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Add Robot - Litter Recognition</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            color: #111827;
+        }
+        
+        .section {
+            background-color: white;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .button {
+            background-color: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .button:hover {
+            background-color: #374151;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            font-size: 1rem;
+        }
+        
+        .api-reference {
+            background-color: #f9fafb;
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .api-reference h3 {
+            margin-bottom: 1rem;
+            font-size: 1.125rem;
+            color: #111827;
+        }
+        
+        .api-endpoint {
+            background-color: #1f2937;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            margin-bottom: 1rem;
+        }
+        
+        .api-params {
+            margin-bottom: 1rem;
+        }
+        
+        .api-params h4 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+            color: #4b5563;
+        }
+        
+        .code-block {
+            background-color: #1f2937;
+            color: #e5e7eb;
+            padding: 1rem;
+            border-radius: 0.375rem;
+            font-family: monospace;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        
+        .timer {
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            color: #ef4444;
+        }
+        
+        .hamburger-menu {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 30px;
+            height: 20px;
+            cursor: pointer;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .hamburger-menu div {
+            width: 100%;
+            height: 3px;
+            background-color: #1f2937;
+            border-radius: 2px;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: fixed;
+            top: 50px;
+            right: 20px;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 0.375rem;
+        }
+        
+        .dropdown-content a {
+            color: #1f2937;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            transition: background-color 0.2s;
+        }
+        
+        .dropdown-content a:hover {
+            background-color: #f3f4f6;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hamburger-menu" onclick="toggleDropdown()">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <div class="dropdown-content" id="dropdown-content">
+        <a href="/">Dashboard</a>
+        <a href="/home">Home</a>
+        <a href="/annotate">Annotate</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>Add New Robot</h1>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2 class="section-title">Robot Details</h2>
+            </div>
+            <form id="robot-form">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label for="robot-name" class="form-label">Robot Name</label>
+                    <input type="text" id="robot-name" name="robot-name" class="form-control" placeholder="Enter a name for your robot" required>
+                </div>
+                <div class="form-group">
+                    <label for="robot-description" class="form-label">Description (Optional)</label>
+                    <textarea id="robot-description" name="robot-description" class="form-control" placeholder="Enter a description for your robot" rows="3"></textarea>
+                </div>
+                <button type="submit" class="button" id="generate-key-btn">Generate Registration Key</button>
+            </form>
+        </div>
+
+        <div class="section" id="registration-section" style="display: none;">
+            <div class="section-header">
+                <h2 class="section-title">Robot Registration</h2>
+            </div>
+            <p>Your robot registration key has been generated. Use this key to register your robot with the system.</p>
+            
+            <div class="form-group">
+                <label for="robot-key" class="form-label">Registration Key</label>
+                <div class="input-group">
+                    <input type="text" id="robot-key" class="form-control" readonly>
+                    <button class="button" onclick="copyToClipboard()">Copy</button>
+                </div>
+                <div class="timer">This key will expire in <span id="countdown">60:00</span></div>
+            </div>
+
+            <div class="api-reference">
+                <h3>API Reference</h3>
+                <div class="api-endpoint">POST /register_robot</div>
+                
+                <div class="api-params">
+                    <h4>Request Format</h4>
+                    <div class="code-block">{
+  "robot_key": "your-registration-key-here"
+}</div>
+                </div>
+                
+                <div class="api-params">
+                    <h4>Response</h4>
+                    <div class="code-block">{
+  "success": true,
+  "message": "Robot registered successfully",
+  "api_key": "your-permanent-api-key"
+}</div>
+                </div>
+                
+                <div class="api-params">
+                    <h4>Example (Python)</h4>
+                    <div class="code-block">import requests
+import json
+
+url = "{{ request.scheme }}://{{ request.get_host }}/register_robot"
+data = {
+    "robot_key": "your-registration-key-here"
+}
+
+response = requests.post(url, json=data)
+result = response.json()
+
+if result["success"]:
+    # Save the API key for future requests
+    api_key = result["api_key"]
+    print(f"Robot registered successfully. API Key: {api_key}")
+else:
+    print(f"Registration failed: {result['message']}")
+</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDropdown() {
+            var dropdown = document.getElementById("dropdown-content");
+            if (dropdown.style.display === "block") {
+                dropdown.style.display = "none";
+            } else {
+                dropdown.style.display = "block";
+            }
+        }
+
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0,
+                    v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function copyToClipboard() {
+            var keyInput = document.getElementById("robot-key");
+            keyInput.select();
+            document.execCommand("copy");
+            alert("Registration key copied to clipboard!");
+        }
+
+        function startCountdown() {
+            var countdownElement = document.getElementById("countdown");
+            var minutes = 60;
+            var seconds = 0;
+            
+            var countdownInterval = setInterval(function() {
+                if (seconds === 0) {
+                    if (minutes === 0) {
+                        clearInterval(countdownInterval);
+                        countdownElement.textContent = "EXPIRED";
+                        document.getElementById("robot-key").value = "EXPIRED";
+                        return;
+                    }
+                    minutes--;
+                    seconds = 59;
+                } else {
+                    seconds--;
+                }
+                
+                var minutesStr = minutes < 10 ? "0" + minutes : minutes;
+                var secondsStr = seconds < 10 ? "0" + seconds : seconds;
+                countdownElement.textContent = minutesStr + ":" + secondsStr;
+            }, 1000);
+        }
+
+        document.getElementById("robot-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            
+            var robotName = document.getElementById("robot-name").value;
+            var robotDescription = document.getElementById("robot-description").value;
+            var registrationKey = generateUUID();
+            
+            // Here you would typically send this data to the server
+            // For now, we'll just display the registration key
+            document.getElementById("robot-key").value = registrationKey;
+            document.getElementById("registration-section").style.display = "block";
+            
+            // Start the countdown timer
+            startCountdown();
+            
+            // You could also make an AJAX request to save the robot details
+            // and registration key to the server
+            fetch('/save_robot_key', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({
+                    name: robotName,
+                    description: robotDescription,
+                    registration_key: registrationKey
+                })
+            })
+            .then(response => {
+                console.log(response)
+                response.json()
+            })
+            .then(data => {
+                console.log('Success:', data);
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            });
+        });
+    </script>
+</body>
+
+</html>

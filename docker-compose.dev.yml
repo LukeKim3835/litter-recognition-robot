@@ -1,0 +1,17 @@
+services:
+  litter_picking_system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ./controller:/app/controller  # Bind mount for live code editing in dev.
+      - ./litter_analysis:/app/litter_analysis
+      - ./robotics:/app/robotics
+      - ./stereo_vision:/app/stereo_vision
+      - ./data:/app/data
+    # devices:
+    #   - /dev/ttyACM0:/dev/ttyACM0 # Arduino USB communication.
+    environment:
+      - DEVICE_PORT=/dev/ttyACM0 # Specify the serial port.
+    command: python main.py
+

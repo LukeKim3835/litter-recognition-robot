@@ -1,0 +1,543 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            height: 100vh;
+            width: 100%;
+            background-color: #f3f4f6;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1rem;
+        }
+        
+        .upload-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 0.5rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .upload-area:hover {
+            border-color: #9ca3af;
+            background-color: #f9fafb;
+        }
+        
+        .upload-area p {
+            color: #6b7280;
+            margin-top: 0.5rem;
+        }
+        
+        .button {
+            background-color: #1f2937;
+            color: white;
+            border: none;
+            border-radius: 0.375rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .button:hover {
+            background-color: #111827;
+        }
+        
+        .button:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        .annotation-section {
+            flex: 1;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: none;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .image-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            background-color: #e5e7eb;
+        }
+        
+        .image-container img {
+            max-width: 100%;
+            max-height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .drawing-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            cursor: crosshair;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .progress {
+            color: #6b7280;
+            font-size: 0.875rem;
+        }
+        
+        .sidebar {
+            background-color: #e5e7eb;
+            padding: 1rem;
+        }
+        
+        .sidebar h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .annotation-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .annotation-item {
+            background-color: #1f2937;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        
+        .annotation-info p:first-child {
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+        
+        .annotation-info p:last-child {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+        
+        .hamburger-menu {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .hamburger-menu div {
+            width: 25px;
+            height: 3px;
+            background-color: #333;
+            margin: 4px 0;
+            transition: 0.4s;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 1rem;
+            top: 3rem;
+            background-color: #f9f9f9;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 0.5rem;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="hamburger-menu" onclick="toggleDropdown()">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <div class="dropdown-content" id="dropdown-content">
+        <a href="/">Dashboard</a>
+    </div>
+    <div class="container">
+        <div class="main-content">
+            <div class="upload-section" id="upload-section">
+                <h2>Upload Images for Annotation</h2>
+                <div class="upload-area" id="upload-area">
+                    <input type="file" id="file-input" multiple accept="image/*" style="display: none;">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-upload" style="margin: 0 auto; color: #6b7280;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <p>Click or drag files to upload</p>
+                </div>
+                <div id="file-list"></div>
+                <button class="button" id="continue-button" disabled>Continue</button>
+            </div>
+            
+            <div class="annotation-section" id="annotation-section">
+                <h2>Annotate Litter</h2>
+                <p>Draw a bounding box around each piece of litter in the image.</p>
+                <div class="image-container" id="image-container">
+                    <img id="current-image" src="" alt="Image for annotation">
+                    <canvas id="drawing-canvas" class="drawing-canvas"></canvas>
+                </div>
+                <div class="controls">
+                    <span class="progress" id="progress-indicator">Image 1 of 5</span>
+                    <div>
+                        <button class="button" id="reset-button">Reset Box</button>
+                        <button class="button" id="confirm-button">Confirm</button>
+                        <button class="button" id="next-button">Next Image</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h2>Annotations</h2>
+            <div class="annotation-list" id="annotation-list">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let uploadedFiles = [];
+        let imageIdMap = {};
+        let currentImageIndex = 0;
+        let isDrawing = false;
+        let startX, startY, endX, endY;
+        let annotations = [];
+        let originalImageWidth, originalImageHeight;
+
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+        const continueButton = document.getElementById('continue-button');
+        const uploadSection = document.getElementById('upload-section');
+        const annotationSection = document.getElementById('annotation-section');
+        const currentImage = document.getElementById('current-image');
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const progressIndicator = document.getElementById('progress-indicator');
+        const resetButton = document.getElementById('reset-button');
+        const confirmButton = document.getElementById('confirm-button');
+        const nextButton = document.getElementById('next-button');
+        const annotationList = document.getElementById('annotation-list');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#4b5563';
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#d1d5db';
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#d1d5db';
+            handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener('change', () => handleFiles(fileInput.files));
+
+        function handleFiles(files) {
+            if (files.length === 0) return;
+            
+            uploadedFiles = Array.from(files).filter(file => file.type.startsWith('image/'));
+            
+            fileList.innerHTML = '';
+            uploadedFiles.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.textContent = file.name;
+                fileItem.style.padding = '0.5rem';
+                fileItem.style.borderBottom = '1px solid #e5e7eb';
+                fileList.appendChild(fileItem);
+            });
+            
+            continueButton.disabled = uploadedFiles.length === 0;
+        }
+
+        continueButton.addEventListener('click', async () => {
+            if (uploadedFiles.length === 0) return;
+            
+            const formData = new FormData();
+            uploadedFiles.forEach(file => {
+                formData.append('images', file);
+            });
+            
+            try {
+                const response = await fetch('/annotate/upload_images', {
+                    method: 'POST',
+                    body: formData,
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to upload images');
+                }
+                
+                imageIdMap = await response.json();
+                
+                uploadSection.style.display = 'none';
+                annotationSection.style.display = 'flex';
+                
+                currentImageIndex = 0;
+                loadCurrentImage();
+            } catch (error) {
+                console.error('Error uploading images:', error);
+                alert('Failed to upload images. Please try again.');
+            }
+        });
+
+        function loadCurrentImage() {
+            if (currentImageIndex >= uploadedFiles.length) {
+                alert('All images have been annotated!');
+                return;
+            }
+            
+            const file = uploadedFiles[currentImageIndex];
+            const objectUrl = URL.createObjectURL(file);
+            
+            const img = new Image();
+            img.onload = function() {
+                originalImageWidth = img.width;
+                originalImageHeight = img.height;
+                
+                currentImage.src = objectUrl;
+                
+                progressIndicator.textContent = `Image ${currentImageIndex + 1} of ${uploadedFiles.length}`;
+                
+                resetCanvas();
+                
+                currentImage.onload = () => {
+                    const container = document.getElementById('image-container');
+                    
+                    const displayedWidth = currentImage.clientWidth;
+                    const displayedHeight = currentImage.clientHeight;
+                    
+                    canvas.width = displayedWidth;
+                    canvas.height = displayedHeight;
+                    canvas.style.width = `${displayedWidth}px`;
+                    canvas.style.height = `${displayedHeight}px`;
+                    
+                    const imageRect = currentImage.getBoundingClientRect();
+                    const containerRect = container.getBoundingClientRect();
+                    
+                    canvas.style.left = `${imageRect.left - containerRect.left}px`;
+                    canvas.style.top = `${imageRect.top - containerRect.top}px`;
+                };
+                
+                nextButton.disabled = true;
+            };
+            img.src = objectUrl;
+        }
+
+        canvas.addEventListener('mousedown', (e) => {
+            const rect = canvas.getBoundingClientRect();
+            startX = e.clientX - rect.left;
+            startY = e.clientY - rect.top;
+            isDrawing = true;
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            if (!isDrawing) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            endX = e.clientX - rect.left;
+            endY = e.clientY - rect.top;
+            
+            redrawCanvas();
+        });
+
+        canvas.addEventListener('mouseup', () => {
+            isDrawing = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            isDrawing = false;
+        });
+
+        function redrawCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            if (startX !== undefined && startY !== undefined && endX !== undefined && endY !== undefined) {
+                const width = endX - startX;
+                const height = endY - startY;
+                
+                ctx.strokeStyle = '#3b82f6';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(startX, startY, width, height);
+                
+                ctx.fillStyle = 'rgba(59, 130, 246, 0.2)';
+                ctx.fillRect(startX, startY, width, height);
+            }
+        }
+
+        function resetCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            startX = startY = endX = endY = undefined;
+        }
+
+        resetButton.addEventListener('click', resetCanvas);
+
+        confirmButton.addEventListener('click', async () => {
+            if (startX === undefined || startY === undefined || endX === undefined || endY === undefined) {
+                alert('Please draw a bounding box first');
+                return;
+            }
+            
+            const file = uploadedFiles[currentImageIndex];
+            const imageId = imageIdMap[file.name];
+            
+            if (!imageId) {
+                console.error('Image ID not found for', file.name);
+                alert('Error: Image ID not found');
+                return;
+            }
+            
+            const displayX = Math.min(startX, endX);
+            const displayY = Math.min(startY, endY);
+            const displayWidth = Math.abs(endX - startX);
+            const displayHeight = Math.abs(endY - startY);
+            
+            const scaleX = originalImageWidth / canvas.width;
+            const scaleY = originalImageHeight / canvas.height;
+            
+            const x = Math.round(displayX * scaleX);
+            const y = Math.round(displayY * scaleY);
+            const width = Math.round(displayWidth * scaleX);
+            const height = Math.round(displayHeight * scaleY);
+            
+            try {
+                const response = await fetch('/annotate/save_annotation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify({
+                        image_id: imageId,
+                        x: x,
+                        y: y,
+                        width: width,
+                        height: height
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error('Failed to save annotation');
+                }
+                
+                const annotation = {
+                    imageName: file.name,
+                    imageId: imageId,
+                    box: { x, y, width, height },
+                    timestamp: new Date().toLocaleTimeString()
+                };
+                
+                annotations.push(annotation);
+                updateAnnotationList();
+                
+                nextButton.disabled = false;
+            } catch (error) {
+                console.error('Error saving annotation:', error);
+                alert('Failed to save annotation. Please try again.');
+            }
+        });
+
+        nextButton.addEventListener('click', () => {
+            currentImageIndex++;
+            loadCurrentImage();
+        });
+
+        function updateAnnotationList() {
+            annotationList.innerHTML = '';
+            
+            annotations.forEach((annotation, index) => {
+                const item = document.createElement('div');
+                item.className = 'annotation-item';
+                
+                const info = document.createElement('div');
+                info.className = 'annotation-info';
+                
+                const nameP = document.createElement('p');
+                nameP.textContent = annotation.imageName;
+                
+                const detailsP = document.createElement('p');
+                detailsP.textContent = `Box: (${annotation.box.x}, ${annotation.box.y}, ${annotation.box.width}, ${annotation.box.height})`;
+                
+                const timeP = document.createElement('p');
+                timeP.textContent = annotation.timestamp;
+                
+                info.appendChild(nameP);
+                info.appendChild(detailsP);
+                info.appendChild(timeP);
+                
+                item.appendChild(info);
+                annotationList.appendChild(item);
+            });
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById("dropdown-content");
+            if (dropdown.style.display === "block") {
+                dropdown.style.display = "none";
+            } else {
+                dropdown.style.display = "block";
+            }
+        }
+    </script>
+</body>
+
+</html>

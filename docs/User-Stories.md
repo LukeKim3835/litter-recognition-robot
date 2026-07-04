@@ -1,0 +1,55 @@
+## User stories
+### High-Level
+- As an **employee at Moss&Gund**, I want to setup the system easily and deploy it to the types of roadside we desire so that the system can collect litter with minimal effort, and without need of in-depth knowledge about the system.
+- As a **city official**, I want to implement the robot in high-litter areas so that we can improve community cleanliness and reduce waste management costs.
+- As a **representative of an environmental organization**, I want to collaborate on outreach efforts so that we can raise awareness about the importance of litter reduction.
+- As a **resident**, I want to see the robot operating in my neighborhood so that I can enjoy cleaner streets and a healthier environment.
+- As a **regulatory officer**, I want to ensure that the robot complies with environmental and safety regulations so that public safety and standards are maintained.
+- As a **researcher**, I want to study the robot's unique implementation, detection system, and impact on litter reduction in urban areas so that I can publish findings or add to my own research to contribute to environmental science.
+- As a **member of a public interest group**, I want to advocate for the robot’s deployment in underserved areas so that all communities benefit from cleaner environments.
+- As an **operator**, I want to manage the quality with little intervention so that it can continue to collect litter mostly autonomously.
+- As an **operator**, I want to oversee the development of the system using detailed documentation so that it can be approved upon easily in the future.
+- As an **operator**, I want the robot to effectively and accurately pickup litter so that people do not need to undergo the risks of litter picking on motorways.
+- As an **operator**, I want the system to detect litter with a high accuracy (85%+) so that no litter is missed and I do not have to spend time to manually control the robot.
+
+### Low-Level
+- **Operator**
+  - **Story**: As an *operator*, I want the deep learning model to use a hybrid approach to perform inference by switching between the Raspberry Pi and AWS, so that the system can efficiently classify litter in real-time, optimizing our computational resources by performing lighter inference on the edge device and heavier tasks when necessary.
+    - **Acceptance Criteria**:
+      - The model should be optimized to run efficiently on the Raspberry Pi.
+      - Inference times should be fast enough for real-time classification of litter.
+      - The system should send heavier tasks to AWS if the Pi encounters computational limitations.
+  - **Story**: As an *operator*, I want the Raspberry Pi to send precise positional commands to control a singular robotic arm, so that it can accurately pick up litter based on the location identified in the video feed, reducing the need for manual intervention.
+    - **Acceptance Criteria**:
+      - The system should provide accurate location data to the arm based on the litter's position in the video feed.
+      - The Raspberry Pi must communicate efficiently with the Arduino to move the arm.
+      - The arm should be able to handle various sizes and shapes of litter, adapting its grip accordingly.
+  - **Story**: As an *operator*, I want to execute commands through the terminal on the Raspberry Pi to start and stop the litter detection process, so that I can control the system efficiently without needing a graphical interface.
+    - **Acceptance Criteria**:
+      - The operator can start and stop the litter detection process using predefined terminal commands.
+      - The system responds promptly (within 2 seconds) to commands issued by the operator.
+      - Clear feedback is displayed in the terminal confirming the start or stop of the process.
+  - **Story**: As an *operator*, I want the system to log detection results and pickup actions to a text file, so that I can review the performance and make informed decisions for future operations.
+    - **Acceptance Criteria**:
+      - Detection results and pickup actions are logged in a text file with a timestamp.
+      - The log file is accessible and readable, containing relevant details such as detected litter types, coordinates, and action taken.
+  - **Story**: [STRETCH GOAL] As an *operator*,
+I want to dynamically adjust the confidence threshold for the litter classification model's inference, so that I can optimize the model's sensitivity depending on the environment/performance (e.g., increasing sensitivity if too little litter is not being detected).
+    - **Acceptance Criteria**:
+      - The operator must be able to adjust the confidence threshold via the terminal.
+      - Changes in threshold should immediately affect detection sensitivity.
+      - The system should provide feedback if no objects meet the confidence threshold after adjustment.
+  - **Story**: [STRETCH GOAL] As an *operator*, I want to be able to manually control the robotic arm when necessary, so that I can pick up the litter that the system may not recognize or misclassify.
+    - **Acceptance Criteria**:
+      - A manual real-time control mode should be available to the operator.
+      - Switching between manual and automatic mode should be seamless.
+  - **Story**: [STRETCH GOAL] As an *operator*, I want to monitor the power consumption of the Raspberry Pi so that I can ensure the system operates efficiently and prevent battery drain during prolonged operation.
+    - **Acceptance Criteria**:
+      - Notifications should be sent if power levels drop below a threshold.
+      - Power-saving modes should be activated when the system is idle. 
+- **Software Engineer**
+  - **Story**: As a *software engineer*, I want the codebase to be modular and well-documented, so that I can easily add new features like multi-robot support or new litter categories without breaking existing functionality.
+    - **Acceptance Criteria**:
+      - The codebase should be structured into modules (e.g., litter classification, robotic arm control).
+      - Each module should have clear documentation and guidelines for extension.
+      - Adding new litter categories should only require changes in the classification module without affecting other subsystems.

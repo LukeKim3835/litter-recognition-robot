@@ -1,0 +1,16 @@
+services:
+  litter_picking_system:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - data_volume:/app/data
+    devices:
+      - "/dev/ttyACM0:/dev/ttyACM0"
+    environment:
+      - PYTHONDONTWRITEBYTECODE=1
+      - DEVICE_PORT=/dev/ttyACM0
+    command: python main.py
+
+volumes:
+  data_volume: {}

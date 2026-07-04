@@ -1,0 +1,8 @@
+version: 2
+updates:
+  - package-ecosystem: "pip"       # For Python projects
+    directory: "/"                 # Root directory
+    schedule:
+      interval: "weekly"           # Options are: "daily", "weekly", or "monthly"
+    commit-message:
+      prefix: "chore"              # Adds a prefix to Dependabot PRs

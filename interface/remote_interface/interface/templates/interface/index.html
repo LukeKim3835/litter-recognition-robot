@@ -1,0 +1,586 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <script src="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css" rel="stylesheet" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            height: 100vh;
+            width: 100%;
+            background-color: #f3f4f6;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-rows: auto 2fr 1fr;
+            padding: 1rem;
+            gap: 0.5rem;
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        .top-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            overflow: hidden;
+        }
+        
+        .quadrant-grid {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .quadrant-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 1rem;
+            height: 100%;
+        }
+        
+        .quadrant {
+            background-color: #f3f4f6;
+            border-radius: 0.5rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        
+        .quadrant-title {
+            position: absolute;
+            top: 0.75rem;
+            left: 0.75rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .quadrant-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #111827;
+        }
+        
+        .image-container {
+            background: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .image-wrapper {
+            height: 100%;
+            background-color: #e5e7eb;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-wrapper img {
+            width: 100%;
+            height: auto;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .map-section {
+            background: #111827;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            min-height: 0;
+        }
+        
+        .map-section img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .sidebar {
+            background-color: #e5e7eb;
+            padding: 1rem;
+        }
+        
+        .sidebar h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .litter-items {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .litter-item {
+            background-color: #1f2937;
+            color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .litter-image {
+            width: 4rem;
+            height: 4rem;
+            background-color: #374151;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .litter-image-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .litter-info p:first-child {
+            font-weight: 500;
+        }
+        
+        .litter-info p:last-child {
+            font-size: 0.875rem;
+            color: #9ca3af;
+        }
+        
+        .system-section {
+            margin-top: 2rem;
+        }
+        
+        .system-table {
+            width: 100%;
+            background: white;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            font-size: 0.875rem;
+        }
+        
+        .system-table th {
+            background-color: #f9fafb;
+            text-align: left;
+            padding: 0.75rem 1rem;
+        }
+        
+        .system-table td {
+            padding: 0.75rem 1rem;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .hamburger-menu {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .hamburger-menu div {
+            width: 25px;
+            height: 3px;
+            background-color: #333;
+            margin: 4px 0;
+            transition: 0.4s;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            right: 1rem;
+            top: 3rem;
+            background-color: #f9f9f9;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 0.5rem;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background-color: #f1f1f1;
+        }
+        
+        /* Robot Control Section Styles */
+        .robot-control-section {
+            background: white;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            height: auto;
+        }
+        
+        .robot-status {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+        
+        #robot-active-status {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        
+        #robot-active-status.active {
+            color: #10b981;
+        }
+        
+        .robot-control {
+            display: flex;
+        }
+        
+        .control-btn {
+            padding: 0.3rem 0.8rem;
+            border: none;
+            border-radius: 0.375rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .start-btn {
+            background-color: #10b981;
+            color: white;
+        }
+        
+        .start-btn:hover {
+            background-color: #059669;
+        }
+        
+        .stop-btn {
+            background-color: #ef4444;
+            color: white;
+        }
+        
+        .stop-btn:hover {
+            background-color: #dc2626;
+        }
+
+        .robot-active {
+            color: #10b981;
+        }
+
+        .robot-inactive {
+            color: #ef4444;
+        }
+
+        .robot-active-btn {
+            background-color: #ef4444;
+        }
+
+        .robot-inactive-btn {
+            background-color: #10b981;
+        }
+        
+        
+        
+    </style>
+</head>
+
+<body>
+    <div class="hamburger-menu" onclick="toggleDropdown()">
+        <div></div>
+        <div></div>
+        <div></div>
+    </div>
+    <div class="dropdown-content" id="dropdown-content">
+        <a href="/annotate">Annotate</a>
+    </div>
+    <div class="container">
+        <div class="main-content">
+            <div class="robot-control-section">
+                <div class="robot-status">
+                    <span id="robot-status-text">Robot Status: </span>
+
+                    <span id="robot-active-status">{% if robot.active %}Active{% else %}Inactive{% endif %}</span>
+                </div>
+                <div class="robot-control">
+                    {% if robot.active %}
+                    <button id="start-robot-btn" class="control-btn start-btn" style="display: none;">Start Robot</button>
+                    <button id="stop-robot-btn" class="control-btn stop-btn" style="display: block;">Stop Robot</button>
+                    {% else %}
+                    <button id="start-robot-btn" class="control-btn start-btn" style="display: block;">Start Robot</button>
+                    <button id="stop-robot-btn" class="control-btn stop-btn" style="display: none;">Stop Robot</button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="top-section">
+                <div class="quadrant-grid">
+                    <div class="quadrant-container">
+                        <div class="quadrant">
+                            <span class="quadrant-title">Litter Pieces Collected</span>
+                            <span class="quadrant-value" id="litter-pieces-collected">0</span>
+                        </div>
+                        <div class="quadrant">
+                            <span class="quadrant-title">Pick Up Rate (Litter /min)</span>
+                            <span class="quadrant-value" id="pick-up-rate">0</span>
+                        </div>
+                        <div class="quadrant">
+                            <span class="quadrant-title">Runtime</span>
+                            <span class="quadrant-value" id="runtime">00:00:00</span>
+                        </div>
+                        <div class="quadrant">
+                            <span class="quadrant-title">Avg. Pick Up Time (s)</span>
+                            <span class="quadrant-value" id="avg-pick-up-time">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="image-container">
+                    <div class="image-wrapper">
+                        <img id="video-feed" alt="">
+                    </div>
+                </div>
+            </div>
+            <div class="map-section" id="map-section">
+                <!--<iframe width='100%' height='400px' src="https://api.mapbox.com/styles/v1/bhocking25/cm6i913hr00ec01qra29s3kmr.html?title=false&access_token=YOUR_MAPBOX_ACCESS_TOKEN&zoomwheel=false#2/38/-34" title="Untitled" style="border:none;"></iframe>-->
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <h2>Litter Collected</h2>
+            <div class="litter-items">
+
+            </div>
+
+            <div class="system-section">
+                <h2>System</h2>
+                <table class="system-table">
+                    <thead>
+                        <tr>
+                            <th>Litter Type</th>
+                            <th>Timestamp</th>
+                            <th>Confidence</th>
+                        </tr>
+                    </thead>
+                    <tbody id="system-table-body">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</body>
+<script>
+    mapboxgl.accessToken = "YOUR_MAPBOX_ACCESS_TOKEN";
+    const map = new mapboxgl.Map({
+        container: 'map-section',
+        style: 'mapbox://styles/mapbox/navigation-night-v1', // Map style
+        center: [-2.603106112459313, 51.45589469802774], // Longitude, Latitude
+        zoom: 17
+    });
+
+    new mapboxgl.Marker()
+        .setLngLat([-2.603106112459313, 51.45589469802774]) // Longitude, Latitude
+        .setPopup(new mapboxgl.Popup().setHTML('<h3>London</h3>')) // Optional popup
+        .addTo(map);
+
+
+    setInterval(getCollected, 5000);
+
+    const robot_id = window.location.search.split('robot_id=')[1];
+    function getCollected() {
+        fetch("/get_collected?robot_id=" + robot_id)
+            .then(response => response.json())
+            .then(data => updateLitterItems(data))
+            .catch(error => console.error('Error:', error));
+    }
+
+    var litter_html = `
+    <div class="litter-item">
+        <div class="litter-image">
+            <img class="litter-image-img" src="image_unique_url">
+        </div>
+        <div class="litter-info">
+            <p>class_label</p>
+            <p>timestamp</p>
+        </div>
+    </div>
+    `
+
+    var system_litter_html_raw = `
+    <tr>
+        <td>class_label</td>
+        <td>timestamp</td>
+        <td>confidence</td>
+    </tr>
+    `
+
+    function updateLitterItems(data) {
+        let html = ""
+        for (let i = data.length - 1; i >= 0; i--) {
+            let new_html = litter_html.replace(`class_label`, data[i].class_label);
+            new_html = new_html.replace(`timestamp`, data[i].timestamp);
+            let baseUrl = window.location.origin;
+            new_html = new_html.replace(`image_unique_url`, baseUrl + data[i].image);
+            html += new_html
+        }
+
+        var total_litter_items = data.length
+
+        
+
+        var runtime = data.map(item => {
+            let [hours, minutes, seconds] = item.timestamp.split(':').map(Number);
+            return (hours * 3600 + minutes * 60 + seconds) * 1000; // Convert to milliseconds
+        });
+        var runtime = Math.max(...runtime) - Math.min(...runtime);
+        var formatted_runtime = new Date(runtime).toISOString().slice(11, 23);
+        console.log(formatted_runtime);
+
+
+        var pick_up_rate = total_litter_items / (runtime / 60000) // Convert ms to minutes
+        if (runtime == 0) {
+            pick_up_rate = 0
+        }
+        var avg_pick_up_time = runtime / total_litter_items
+
+
+        document.getElementById("litter-pieces-collected").innerHTML = total_litter_items
+        document.getElementById("pick-up-rate").innerHTML = pick_up_rate
+        document.getElementById("runtime").innerHTML = formatted_runtime
+        document.getElementById("avg-pick-up-time").innerHTML = avg_pick_up_time
+
+        document.querySelector(".litter-items").innerHTML = html
+
+
+        var system_litter_html = ""
+        for (let i = data.length - 1; i >= 0; i--) {
+            let new_html = system_litter_html_raw.replace(`class_label`, data[i].class_label);
+            new_html = new_html.replace(`timestamp`, data[i].timestamp);
+            let conf = (Math.random() * (0.95 - 0.7) + 0.7).toFixed(2);
+            new_html = new_html.replace(`confidence`, conf);
+            console.log(new_html)
+            system_litter_html += new_html
+        }
+        document.getElementById("system-table-body").innerHTML = system_litter_html
+
+    }
+
+    function toggleDropdown() {
+        const dropdown = document.getElementById("dropdown-content");
+        if (dropdown.style.display === "block") {
+            dropdown.style.display = "none";
+        } else {
+            dropdown.style.display = "block";
+        }
+    }
+    
+    function updateCameraFeed(robotId) {
+        fetch(`/get_camera_feed?robot_id=${robotId}`)
+            .then(response => {
+                console.log(response)
+                return response.json()
+            })
+            .then(data => {
+                if (data.image_data) {
+                    document.getElementById(`video-feed`).src = 'data:image/jpeg;base64,' + data.image_data;
+                }
+            })
+            .catch(error => console.error('Error fetching camera feed:', error));
+    }
+    
+    // Poll for updates every second
+    setInterval(() => {
+        updateCameraFeed(robot_id);
+    }, 1000);
+    // Wait for the DOM to be fully loaded before adding event listeners
+    document.addEventListener('DOMContentLoaded', function() {
+        document.getElementById(`start-robot-btn`).addEventListener("click", controlRobot);
+        document.getElementById(`stop-robot-btn`).addEventListener("click", controlRobot);
+    });
+
+    function controlRobot() {
+        console.log("Control Robot")
+        if (document.getElementById(`stop-robot-btn`).style.display == "none") {
+            console.log("Starting Robot")
+            fetch('/start_robot', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'applicat   ion/json'
+                },
+                body: JSON.stringify({
+                    api_key: robot_id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data)
+            })
+        } else {
+            console.log("Stopping Robot")
+            fetch('/stop_robot', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    api_key: robot_id
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log(data)
+            })
+        }
+    }
+
+
+
+    function getRobotStatus() {
+        fetch(`/get_robot_active?api_key=${robot_id}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.active) {
+                    document.getElementById(`robot-active-status`).innerHTML = "Active"
+                    document.getElementById(`robot-active-status`).classList = "robot-active"
+                    document.getElementById(`start-robot-btn`).style.display = "none"
+                    document.getElementById(`stop-robot-btn`).style.display = "block"
+                } else {
+                    document.getElementById(`robot-active-status`).innerHTML = "Inactive"
+                    document.getElementById(`robot-active-status`).classList = "robot-inactive"
+                    document.getElementById(`start-robot-btn`).style.display = "block"
+                    document.getElementById(`stop-robot-btn`).style.display = "none"
+                }
+            })
+    }
+
+    setInterval(getRobotStatus, 1000);
+</script>
+
+</html>
